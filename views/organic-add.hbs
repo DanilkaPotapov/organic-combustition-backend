@@ -14,7 +14,7 @@
       <section class="organic-add-title">
         <span>ШАГ 2 · ПУБЛИКАЦИЯ</span>
         <h1>{{draft.name}}</h1>
-        <p class="organic-step-note">Фото и видео уже сохранены в MinIO. Заполни два предметных поля и описание.</p>
+        <p class="organic-step-note">Заполни количество атомов C и H и краткое описание.</p>
       </section>
 
       <section class="organic-draft-media">
@@ -58,10 +58,10 @@
       <section class="organic-add-title">
         <span>ШАГ 1 · СОЗДАНИЕ</span>
         <h1>Новое соединение</h1>
-        <p class="organic-step-note">Фото и видео выбираются прямо из Finder/Проводника и загружаются в MinIO.</p>
+        <p class="organic-step-note">Выбери фото и видео. В черновике будут показаны материалы по умолчанию.</p>
       </section>
 
-      <form class="organic-create-form" action="/organic_compounds/create" method="POST" enctype="multipart/form-data">
+      <form class="organic-create-form" action="/organic_compounds/create" method="POST">
         <label class="organic-file-field">
           <span>Фото соединения</span>
           <input name="image" type="file" accept="image/*" required>

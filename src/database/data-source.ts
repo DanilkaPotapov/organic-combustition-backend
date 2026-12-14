@@ -7,7 +7,7 @@ import { OrganicCompoundUser } from '../organic_compounds/entities/organic_compo
 export default new DataSource({
   type: 'postgres',
   host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 5433),
+  port: Number(process.env.DB_PORT || 5435),
   username: process.env.DB_USERNAME || 'organic_compounds_user',
   password: process.env.DB_PASSWORD || 'organic_compounds_pass',
   database: process.env.DB_DATABASE || 'organic_compounds_lab2',

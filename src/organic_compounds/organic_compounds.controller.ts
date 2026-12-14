@@ -8,12 +8,8 @@ import {
   Query,
   Redirect,
   Render,
-  UploadedFiles,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { OrganicCompoundsService } from './organic_compounds.service';
-import { UploadedMediaFile } from './services/minio.service';
 
 @Controller('organic_compounds')
 export class OrganicCompoundsController {
@@ -61,34 +57,13 @@ export class OrganicCompoundsController {
   }
 
   @Post('create')
-  @UseInterceptors(
-    FileFieldsInterceptor(
-      [
-        { name: 'image', maxCount: 1 },
-        { name: 'video', maxCount: 1 },
-      ],
-      {
-        limits: {
-          fileSize: 50 * 1024 * 1024,
-          files: 2,
-        },
-      },
-    ),
-  )
   @Redirect('/organic_compounds/add', 302)
   async createOrganicCompoundDraft(
     @Body('name') name: string,
-    @UploadedFiles()
-    files: {
-      image?: UploadedMediaFile[];
-      video?: UploadedMediaFile[];
-    },
+    @Body('image') imageName: string,
+    @Body('video') videoName: string,
   ) {
-    await this.organicCompoundsService.createDraft(
-      name,
-      files?.image?.[0],
-      files?.video?.[0],
-    );
+    await this.organicCompoundsService.createDraft(name, imageName, videoName);
   }
 
   @Post('publish')

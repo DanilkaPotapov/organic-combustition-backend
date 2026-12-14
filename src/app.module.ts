@@ -12,7 +12,7 @@ import { OrganicCompoundsModule } from './organic_compounds/organic_compounds.mo
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
         host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '5433')),
+        port: Number(config.get<string>('DB_PORT', '5435')),
         username: config.get<string>('DB_USERNAME', 'organic_compounds_user'),
         password: config.get<string>('DB_PASSWORD', 'organic_compounds_pass'),
         database: config.get<string>('DB_DATABASE', 'organic_compounds_lab2'),

@@ -7,9 +7,10 @@ import {
 } from './entities/organic_compound.entity';
 import { OrganicCompoundLike } from './entities/organic_compound_like.entity';
 import { OrganicCompoundUser } from './entities/organic_compound_user.entity';
-import { MinioService, UploadedMediaFile } from './services/minio.service';
 
 const CURRENT_USER_ID = 1;
+const PENDING_IMAGE_URL = '/media/organic-compound-image-pending';
+const PENDING_VIDEO_URL = '/media/organic-compound-video-pending';
 
 @Injectable()
 export class OrganicCompoundsService {
@@ -21,7 +22,6 @@ export class OrganicCompoundsService {
     @InjectRepository(OrganicCompoundLike)
     private readonly likesRepository: Repository<OrganicCompoundLike>,
     private readonly dataSource: DataSource,
-    private readonly minioService: MinioService,
   ) {}
 
   async getFeedCard(id?: string, next?: string) {
@@ -99,14 +99,14 @@ export class OrganicCompoundsService {
 
   async createDraft(
     name: string,
-    imageFile?: UploadedMediaFile,
-    videoFile?: UploadedMediaFile,
+    imageName?: string,
+    videoName?: string,
   ) {
     const cleanName = name?.trim();
     if (!cleanName) {
       throw new BadRequestException('Введите название');
     }
-    if (!imageFile || !videoFile) {
+    if (!imageName?.trim() || !videoName?.trim()) {
       throw new BadRequestException('Выберите фото и видео');
     }
 
@@ -127,17 +127,12 @@ export class OrganicCompoundsService {
       throw new BadRequestException('В БД нет пользователя id=1');
     }
 
-    const [imageUrl, videoUrl] = await Promise.all([
-      this.minioService.uploadImage(imageFile),
-      this.minioService.uploadVideo(videoFile),
-    ]);
-
     const draft = this.organicCompoundsRepository.create({
       name: cleanName,
       shortDescription: null,
       status: OrganicCompoundStatus.DRAFT,
-      imageUrl,
-      videoUrl,
+      imageUrl: PENDING_IMAGE_URL,
+      videoUrl: PENDING_VIDEO_URL,
       carbonCount: null,
       hydrogenCount: null,
       creatorId: CURRENT_USER_ID,
@@ -186,17 +181,33 @@ export class OrganicCompoundsService {
   }
 
   async deleteOrganicCompoundWithSql(id: number) {
-    if (!Number.isFinite(id)) {
+    if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) {
       return;
     }
 
-    await this.dataSource.query(
-      `UPDATE organic_compounds
-       SET status = $1
-       WHERE id = $2 AND status = $3
-       RETURNING id`,
-      [OrganicCompoundStatus.DELETED, id, OrganicCompoundStatus.PUBLISHED],
-    );
+    await this.dataSource.transaction(async (connection) => {
+      await connection.query(
+        `DECLARE organic_compound_to_delete CURSOR FOR
+         SELECT id
+         FROM organic_compounds
+         WHERE id = $1 AND status = $2
+         FOR UPDATE`,
+        [id, OrganicCompoundStatus.PUBLISHED],
+      );
+
+      const [organicCompound] = await connection.query(
+        'FETCH NEXT FROM organic_compound_to_delete',
+      );
+      if (organicCompound) {
+        await connection.query(
+          `UPDATE organic_compounds
+           SET status = $1
+           WHERE CURRENT OF organic_compound_to_delete`,
+          [OrganicCompoundStatus.DELETED],
+        );
+      }
+      await connection.query('CLOSE organic_compound_to_delete');
+    });
   }
 
   private normalizeCarbonCount(value?: string) {
@@ -214,6 +225,8 @@ export class OrganicCompoundsService {
     const compound = organicCompound as OrganicCompound & { likeCount?: number };
     return {
       ...compound,
+      imageUrl: compound.imageUrl === PENDING_IMAGE_URL ? null : compound.imageUrl,
+      videoUrl: compound.videoUrl === PENDING_VIDEO_URL ? null : compound.videoUrl,
       likeCount: compound.likeCount ?? 0,
       displayFormula: this.buildFormula(compound.carbonCount, compound.hydrogenCount),
     };

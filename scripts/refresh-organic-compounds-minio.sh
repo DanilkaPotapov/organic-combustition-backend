@@ -9,5 +9,5 @@ docker compose up -d --force-recreate organic-compounds-media-init
 sleep 2
 docker compose logs organic-compounds-media-init --tail=30 || true
 
-echo "MinIO console: http://localhost:9001"
+echo "MinIO console: http://localhost:9021"
 echo "Bucket: organic-compounds-media"

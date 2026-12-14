@@ -25,8 +25,8 @@ async function bootstrap() {
 
   app.useStaticAssets(join(process.cwd(), 'public'));
 
-  await app.listen(process.env.PORT ?? 3000);
-  console.log('Lab 2: http://localhost:3000/organic_compounds/grid');
+  await app.listen(process.env.PORT ?? 3002);
+  console.log('Lab 2: http://localhost:3002/organic_compounds/grid');
 }
 
 bootstrap();

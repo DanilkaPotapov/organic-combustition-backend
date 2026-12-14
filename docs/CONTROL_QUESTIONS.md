@@ -34,7 +34,7 @@ TypeORM связывает TypeScript-сущности с таблицами Pos
 
 ## MinIO
 
-MinIO хранит бинарные файлы. PostgreSQL хранит только URL. На странице добавления файл выбирается в Finder/Проводнике, NestJS загружает его в bucket `organic-compounds-media`.
+MinIO хранит бинарные файлы. PostgreSQL хранит только URL. Готовые карточки используют bucket `organic-compounds-media`. Новые карточки ЛР2 используют локальные медиа по умолчанию.
 
 ## Логическое удаление
 
