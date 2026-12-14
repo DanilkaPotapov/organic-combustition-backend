@@ -14,6 +14,15 @@ export function setup(app: INestApplication) {
   const document = SwaggerModule.createDocument(app, config);
   const feedById = document.paths['/api/organic_compounds/feed/{id}']?.get;
   if (feedById) feedById.operationId = 'OrganicCompoundsController_feedById';
-  SwaggerModule.setup('api', app, document, { swaggerOptions: { withCredentials: true }, customCss: '.swagger-ui .opblock .opblock-summary { background: #0F1A24; } .swagger-ui .opblock .opblock-summary .opblock-summary-description, .swagger-ui .opblock .opblock-summary .opblock-summary-path { color: #fff; }' });
+  SwaggerModule.setup('api', app, document, { swaggerOptions: { withCredentials: true }, customCss: `
+    .swagger-ui .info .title, .swagger-ui .opblock-tag, .swagger-ui .opblock .opblock-summary,
+    .swagger-ui section.models h4, .swagger-ui .opblock .opblock-section-header {
+      color: #fff; background: #0F1A24; padding: 8px 12px;
+    }
+    .swagger-ui .opblock-tag a, .swagger-ui .opblock .opblock-summary .opblock-summary-description,
+    .swagger-ui .opblock .opblock-summary .opblock-summary-path, .swagger-ui .opblock .opblock-section-header h4,
+    .swagger-ui section.models h4 span { color: white; }
+    .swagger-ui .opblock-tag svg, .swagger-ui .opblock-summary svg, .swagger-ui section.models h4 svg { fill: white; }
+  ` });
   return document;
 }

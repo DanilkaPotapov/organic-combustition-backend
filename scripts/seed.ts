@@ -23,9 +23,24 @@ async function seed() {
     }
     const authors = await users.find({ order: { id: 'ASC' } });
     const data: [string, number, number][] = [['Метан',1,4],['Этан',2,6],['Этен',2,4],['Пропен',3,6],['Метанол',1,4],['Этанол',2,6]];
+    const slugs = ['methane', 'ethane', 'ethene', 'propene', 'methanol', 'ethanol'];
     for (const [i, [name, carbonCount, hydrogenCount]] of data.entries()) {
-      if (await compounds.findOne({ where: { name } })) continue;
-      await compounds.save(compounds.create({ name, carbonCount, hydrogenCount, shortDescription: `${name}: атомов C — ${carbonCount}, H — ${hydrogenCount}.`, status: OrganicCompoundStatus.PUBLISHED, imageFileName: 'organic_compound.png', videoFileName: 'organic_compound.webm', creatorId: authors[i % 2].id, formedAt: new Date() }));
+      const slug = slugs[i];
+      const imageFileName = slug + '.svg';
+      const videoFileName = i < 4 ? slug + '.mp4' : 'organic_compound.webm';
+      const formats = [[imageFileName, 'image/svg+xml'], ...(i < 4 ? [[videoFileName, 'video/mp4']] : [])];
+      for (const [key, mimetype] of formats) {
+        const buffer = readFileSync(join(__dirname, '..', 'media', key));
+        await media.upload({ fieldname: key, originalname: key, mimetype, size: buffer.length, buffer }, key);
+      }
+      const existing = await compounds.findOne({ where: { name, imageFileName: 'organic_compound.png', shortDescription: `${name}: атомов C — ${carbonCount}, H — ${hydrogenCount}.` } });
+      if (existing) {
+        existing.imageFileName = imageFileName;
+        if (existing.videoFileName === 'organic_compound.webm') existing.videoFileName = videoFileName;
+        await compounds.save(existing);
+      } else if (!await compounds.findOne({ where: { name } })) {
+        await compounds.save(compounds.create({ name, carbonCount, hydrogenCount, shortDescription: `${name}: атомов C — ${carbonCount}, H — ${hydrogenCount}.`, status: OrganicCompoundStatus.PUBLISHED, imageFileName, videoFileName, creatorId: authors[i % 2].id, formedAt: new Date() }));
+      }
     }
     console.log('Демо-данные добавлены. potapov@example.local / student2@example.local, пароль Potapov123!');
   } finally { await dataSource.destroy(); }
