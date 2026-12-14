@@ -16,7 +16,7 @@
     },
     {
       "key": "compoundId",
-      "value": "1"
+      "value": "0"
     }
   ],
   "item": [
@@ -67,12 +67,14 @@
             {
               "key": "image",
               "type": "file",
-              "src": "postman/files/organic_compound.png"
+              "src": "postman/files/organic_compound.png",
+              "contentType": "image/png"
             },
             {
               "key": "video",
               "type": "file",
-              "src": "postman/files/organic_compound.webm"
+              "src": "postman/files/organic_compound.webm",
+              "contentType": "video/webm"
             }
           ]
         }
@@ -111,12 +113,7 @@
       "name": "04 PUT publish",
       "request": {
         "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/organic_compounds/{{draftId}}/publish",
           "host": [
@@ -129,13 +126,24 @@
           ]
         },
         "body": {
-          "mode": "raw",
-          "raw": "{\n  \"shortDescription\": \"Алкен с четырьмя атомами углерода и восемью атомами водорода.\",\n  \"carbonCount\": 4,\n  \"hydrogenCount\": 8\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "shortDescription",
+              "value": "Алкен с четырьмя атомами углерода и восемью атомами водорода.",
+              "type": "text"
+            },
+            {
+              "key": "carbonCount",
+              "value": "4",
+              "type": "text"
+            },
+            {
+              "key": "hydrogenCount",
+              "value": "8",
+              "type": "text"
             }
-          }
+          ]
         }
       },
       "event": [
@@ -172,31 +180,27 @@
       "name": "06 POST like 0/1",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [],
         "url": {
-          "raw": "{{baseUrl}}/organic_compounds/2/like",
+          "raw": "{{baseUrl}}/organic_compounds/{{compoundId}}/like",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "organic_compounds",
-            "2",
+            "{{compoundId}}",
             "like"
           ]
         },
         "body": {
-          "mode": "raw",
-          "raw": "{\n  \"value\": 1\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "value",
+              "value": "1",
+              "type": "text"
             }
-          }
+          ]
         }
       }
     },
@@ -221,12 +225,7 @@
       "name": "08 POST register",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/users/register",
           "host": [
@@ -238,13 +237,24 @@
           ]
         },
         "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Новый пользователь\",\n  \"email\": \"new-user@example.local\",\n  \"password\": \"student123\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Новый пользователь",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "chemist-{{$timestamp}}@example.local",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "student123",
+              "type": "text"
             }
-          }
+          ]
         }
       }
     },

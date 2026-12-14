@@ -1,8 +1,8 @@
 # Порядок скриншотов ЛР3
 
-Перед началом: `npm run db:reset`, `npm run minio:refresh`, `npm run start:dev`.
+Запусти PostgreSQL, MinIO и NestJS. Для пустой демонстрационной БД используй порядок из README.
 
-## Скриншоты 1–10 — Postman/Insomnia
+## Скриншоты коллекции и ответов в Postman
 
 1. Показать коллекцию из **10 сохраненных HTTP-методов**.
 2. Выполнить `GET /api/organic_compounds?carbonCount=2` и показать фильтрацию.
@@ -11,11 +11,13 @@
 5. Выполнить `PUT /api/organic_compounds/{{draftId}}/publish` с `shortDescription`, `carbonCount`, `hydrogenCount`.
 6. Выполнить сохраненный `GET feed` без ID: `/api/organic_compounds/feed`.
 7. В том же сохраненном запросе `GET feed` временно поставить `/api/organic_compounds/feed/{{compoundId}}?next=true`, выполнить запрос и вернуть URL обратно. Это второй вызов одного HTTP-метода, а не одиннадцатый метод.
-8. Выполнить `POST /api/organic_compounds/{{compoundId}}/like` с `{ "value": 1 }`.
+8. Выполнить `POST /api/organic_compounds/{{compoundId}}/like` с полем `value=1` в Body → x-www-form-urlencoded. Повтори с `value=0`, чтобы снять лайк.
 9. Выполнить `DELETE /api/organic_compounds/{{compoundId}}` и получить `204`.
 10. Выполнить `POST /api/users/register`.
 
 Заглушки `/api/users/auth` и `/api/users/logout` остаются в коллекции и коде, но в официальном порядке показа преподавателя отдельно не перечислены.
+
+Дополни снимками `POST /api/users/auth` и `POST /api/users/logout`. Обе заглушки ЛР3 возвращают 204.
 
 ## Скриншоты 11–13 — данные
 

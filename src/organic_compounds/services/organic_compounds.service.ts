@@ -46,6 +46,9 @@ export class OrganicCompoundsService {
 
   async feed(id?: string, next?: string): Promise<OrganicCompoundResponseDto> {
     const currentUser = getCurrentUser();
+    if (next !== undefined && (id === undefined || !['true', 'false'].includes(next))) {
+      throw new BadRequestException();
+    }
     const numericId = id === undefined ? undefined : Number(id);
 
     if (id !== undefined && (!Number.isInteger(numericId) || numericId < 1)) {
@@ -87,7 +90,7 @@ export class OrganicCompoundsService {
     dto: CreateOrganicCompoundDto,
     image: UploadedMediaFile | undefined,
     video: UploadedMediaFile | undefined,
-  ): Promise<OrganicCompoundResponseDto> {
+  ): Promise<{ id: number }> {
     const currentUser = getCurrentUser();
     const name = dto.name?.trim();
 
@@ -122,7 +125,7 @@ export class OrganicCompoundsService {
     });
 
     const saved = await this.repository.save(compound);
-    return this.serialize(saved, currentUser.id, false);
+    return { id: saved.id };
   }
 
   async publish(
